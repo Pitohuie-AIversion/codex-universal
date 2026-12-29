@@ -83,6 +83,9 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 
 ### MISE ###
 
+# This setting is read before mise loads its configuration files.
+ENV MISE_OVERRIDE_TOOL_VERSIONS_FILENAMES=none
+
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     install -dm 0755 /etc/apt/keyrings \
@@ -94,7 +97,6 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     && rm -rf /var/lib/apt/lists/* \
     && echo 'eval "$(mise activate bash)"' >> /etc/profile \
     && mise settings set experimental true \
-    && mise settings set override_tool_versions_filenames none \
     && mise settings add idiomatic_version_file_enable_tools "[]" \
     && mise settings add disable_backends asdf \
     && mise settings add disable_backends vfox
