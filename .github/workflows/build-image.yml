@@ -7,15 +7,15 @@ on:
 
 permissions:
   contents: read
-  packages: write
-  id-token: write
-  attestations: write
 
 env:
   REGISTRY: ghcr.io
 
 jobs:
   build-amd64:
+    permissions:
+      contents: read
+      packages: write
     runs-on: >-
       ${{ github.event.repository.fork && 'ubuntu-24.04' || fromJSON('{"group":"codex-runners","labels":"codex-linux-x64"}') }}
     outputs:
@@ -25,6 +25,8 @@ jobs:
         shell: bash
         run: echo "IMAGE_NAME=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
       - if: ${{ github.event_name == 'push' }}
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
@@ -44,10 +46,11 @@ jobs:
           cache-to:   type=inline
           provenance: false
           sbom: false
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
 
   build-arm64:
+    permissions:
+      contents: read
+      packages: write
     runs-on: >-
       ${{ github.event.repository.fork && 'ubuntu-24.04-arm' || fromJSON('{"group":"codex-runners","labels":"codex-linux-arm64"}') }}
     outputs:
@@ -57,6 +60,8 @@ jobs:
         shell: bash
         run: echo "IMAGE_NAME=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
       - if: ${{ github.event_name == 'push' }}
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
@@ -76,10 +81,13 @@ jobs:
           cache-to:   type=inline
           provenance: false
           sbom: false
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
 
   manifest-and-attest:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: >-
       ${{ github.event.repository.fork && 'ubuntu-24.04' || fromJSON('{"group":"codex-runners","labels":"codex-linux-x64"}') }}
